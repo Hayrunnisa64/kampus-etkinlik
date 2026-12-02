@@ -7,6 +7,11 @@ function notFound(res) {
     .json({ error: { message: "Event not found" } });
 }
 
+function forbidden(res) {
+  return res.status(403)
+    .json({ error: { message: "You can only modify your own events" } });
+}
+
 export async function getEvents(req, res, next) {
   try {
     const { category, search } = req.query;
@@ -48,7 +53,10 @@ export async function getEventById(req, res, next) {
 
 export async function createEvent(req, res, next) {
   try {
-    const event = await Event.create(req.body ?? {});
+    const event = await Event.create({
+      ...(req.body ?? {}),
+      owner: req.user.id, // body'den değil, token'dan
+    });
     res.status(201).json(event);
   } catch (err) {
     if (err.name === "ValidationError") {
@@ -59,7 +67,7 @@ export async function createEvent(req, res, next) {
   }
 }
 
-const KORUNAN_ALANLAR = ["_id", "createdAt", "updatedAt", "__v"];
+const KORUNAN_ALANLAR = ["_id", "owner", "createdAt", "updatedAt", "__v"];
 
 export async function updateEvent(req, res, next) {
   try {
@@ -73,6 +81,9 @@ export async function updateEvent(req, res, next) {
       return res.status(400)
         .json({ error: { message: `${korunan.join(", ")} cannot be changed` } });
     }
+    const mevcut = await Event.findById(req.params.id);
+    if (!mevcut) return notFound(res);
+    if (String(mevcut.owner) !== req.user.id) return forbidden(res);
     const event = await Event.findByIdAndUpdate(req.params.id, body, {
       returnDocument: "after", // güncellenmiş kaydı döndür
       runValidators: true, // schema kuralları burada da çalışsın
@@ -90,8 +101,10 @@ export async function updateEvent(req, res, next) {
 export async function deleteEvent(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
-    const event = await Event.findByIdAndDelete(req.params.id);
-    if (!event) return notFound(res); // ikinci silme de buraya
+    const mevcut = await Event.findById(req.params.id);
+    if (!mevcut) return notFound(res); // ikinci silme de buraya
+    if (String(mevcut.owner) !== req.user.id) return forbidden(res);
+    await Event.findByIdAndDelete(req.params.id);
     res.status(204).end();
   } catch (err) {
     next(err);
