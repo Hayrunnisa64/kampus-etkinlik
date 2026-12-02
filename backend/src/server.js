@@ -3,6 +3,10 @@ import app from "./app.js";
 import { connectDatabase }
   from "./config/database.js";
 const PORT = process.env.PORT || 3000;
+if (!process.env.JWT_SECRET) {
+  console.error("JWT_SECRET tanımlı değil (.env dosyasına ekleyin)");
+  process.exit(1);
+}
 try {
   await connectDatabase();
   app.listen(PORT, () =>
