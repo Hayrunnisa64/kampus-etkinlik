@@ -55,7 +55,7 @@ function RegisterPage() {
     <>
       <h2 className="bolum-baslik">Kayıt Ol</h2>
 
-      {message && <p className="mesaj-hata">{message}</p>}
+      {message && <p className="mesaj-hata" role="alert">{message}</p>}
 
       <form className="form" noValidate onSubmit={handleSubmit}>
         <label htmlFor="name">Ad Soyad</label>

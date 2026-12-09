@@ -19,12 +19,12 @@ function EditEventPage() {
   const event = findEventById(events, id ?? "");
 
   if (loading) return <p>Yükleniyor...</p>;
-  if (error) return <p className="hata-kutusu">{error}</p>;
+  if (error) return <p className="hata-kutusu" role="alert">{error}</p>;
   if (!event) return <NotFoundPage />;
 
   // Adres elle yazılsa bile sahibi değilse form yerine mesaj göster
   if (!user || user._id !== event.owner) {
-    return <p className="hata-kutusu">Bu etkinlik size ait değil.</p>;
+    return <p className="hata-kutusu" role="alert">Bu etkinlik size ait değil.</p>;
   }
 
   async function handleSubmit(data: EventFormData) {
@@ -42,7 +42,7 @@ function EditEventPage() {
   return (
     <>
       <h2 className="bolum-baslik">Etkinlik Güncelle</h2>
-      {message && <p className="mesaj-hata">{message}</p>}
+      {message && <p className="mesaj-hata" role="alert">{message}</p>}
       <EventForm
         initialData={{
           ...event,

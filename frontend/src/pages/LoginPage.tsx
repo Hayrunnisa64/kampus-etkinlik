@@ -42,7 +42,7 @@ function LoginPage() {
     <>
       <h2 className="bolum-baslik">Giriş Yap</h2>
 
-      {message && <p className="mesaj-hata">{message}</p>}
+      {message && <p className="mesaj-hata" role="alert">{message}</p>}
 
       <form className="form" noValidate onSubmit={handleSubmit}>
         <label htmlFor="email">E-posta</label>

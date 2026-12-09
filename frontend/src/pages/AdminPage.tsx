@@ -29,12 +29,12 @@ function AdminPage() {
         </Link>
       </p>
 
-      {message && <p className="mesaj-hata">{message}</p>}
+      {message && <p className="mesaj-hata" role="alert">{message}</p>}
 
       {loading ? (
         <p>Yükleniyor...</p>
       ) : error ? (
-        <p className="hata-kutusu">{error}</p>
+        <p className="hata-kutusu" role="alert">{error}</p>
       ) : events.length === 0 ? (
         <p>Henüz etkinlik yok.</p>
       ) : (
@@ -54,7 +54,7 @@ function AdminPage() {
                 <td data-baslik="Tarih">{formatDate(event.date)}</td>
                 <td data-baslik="Kategori">{event.category}</td>
                 <td>
-                  {user && user._id === event.owner && (
+                  {user && user._id === event.owner ? (
                     <div className="islemler">
                       <Link className="buton" to={`/admin/${event._id}/edit`}>
                         Düzenle
@@ -67,6 +67,8 @@ function AdminPage() {
                         Sil
                       </button>
                     </div>
+                  ) : (
+                    <span>Başkasına ait</span>
                   )}
                 </td>
               </tr>

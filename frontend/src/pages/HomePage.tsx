@@ -23,7 +23,7 @@ function HomePage() {
       {loading ? (
         <p>Yükleniyor...</p>
       ) : error ? (
-        <p className="hata-kutusu">{error}</p>
+        <p className="hata-kutusu" role="alert">{error}</p>
       ) : (
         <EventList events={upcoming} emptyText="Henüz etkinlik yok." />
       )}

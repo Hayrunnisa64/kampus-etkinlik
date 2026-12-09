@@ -36,7 +36,7 @@ function AddEventPage() {
   return (
     <>
       <h2 className="bolum-baslik">Etkinlik Ekle</h2>
-      {message && <p className="mesaj-hata">{message}</p>}
+      {message && <p className="mesaj-hata" role="alert">{message}</p>}
       <EventForm
         initialData={emptyForm}
         submitText="Kaydet"

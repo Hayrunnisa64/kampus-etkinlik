@@ -29,7 +29,7 @@ function EventDetailPage() {
   }, [id]);
 
   if (loading) return <p>Yükleniyor...</p>;
-  if (error) return <p className="hata-kutusu">{error}</p>;
+  if (error) return <p className="hata-kutusu" role="alert">{error}</p>;
   if (!event) return null;
 
   return (

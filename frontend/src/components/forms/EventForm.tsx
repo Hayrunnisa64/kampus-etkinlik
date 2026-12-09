@@ -134,7 +134,7 @@ function EventForm({
       <span className="hata-metni">{errors.description}</span>
 
       <button type="submit" disabled={submitting}>
-        {submitText}
+        {submitting ? "Gönderiliyor..." : submitText}
       </button>
     </form>
   );
