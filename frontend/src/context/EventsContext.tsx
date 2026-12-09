@@ -1,50 +1,70 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import type { CampusEvent, Category, EventFormData } from "../types/campus-event";
-import { events as initialEvents } from "../data/events";
+import type { CampusEvent, Category, EventFormData, EventPayload } from "../types/campus-event";
+import {
+  createEvent as createEventRequest,
+  deleteEvent as deleteEventRequest,
+  getEvents,
+  updateEvent as updateEventRequest,
+} from "../api/event-service";
+import { getErrorMessage } from "../api/client";
+import { inputToApiDate } from "../utils/format-date";
 
 interface EventsContextValue {
   events: CampusEvent[];
-  addEvent: (data: EventFormData) => void;
-  updateEvent: (id: string, data: EventFormData) => void;
-  deleteEvent: (id: string) => void;
+  loading: boolean;
+  error: string;
+  addEvent: (data: EventFormData) => Promise<void>;
+  updateEvent: (id: string, data: EventFormData) => Promise<void>;
+  deleteEvent: (id: string) => Promise<void>;
 }
 
 const EventsContext = createContext<EventsContextValue | null>(null);
 
-// toEvent: form verisini CampusEvent'e çevirir
-function toEvent(id: string, data: EventFormData): CampusEvent {
+// toPayload: form verisini API gövdesine çevirir (owner gönderilmez, backend belirler)
+function toPayload(data: EventFormData): EventPayload {
   return {
-    id,
     title: data.title.trim(),
     category: data.category as Category,
     capacity: Number(data.capacity),
-    date: data.date,
+    date: inputToApiDate(data.date), // "YYYY-AA-GG" → "GG-AA-YYYY"
     time: data.time,
     location: data.location.trim(),
     description: data.description.trim(),
-    image: data.image,
   };
 }
 
 export function EventsProvider({ children }: { children: ReactNode }) {
-  const [events, setEvents] = useState(initialEvents);
+  const [events, setEvents] = useState<CampusEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  function addEvent(data: EventFormData) {
-    setEvents([...events, toEvent(`event-${Date.now()}`, data)]);
+  useEffect(() => {
+    getEvents()
+      .then((data) => setEvents(data))
+      .catch((err) => setError(getErrorMessage(err)))
+      .finally(() => setLoading(false));
+  }, []);
+
+  // Önce API, sonra state: hata olursa fonksiyon fırlatır, sayfa yakalar
+  async function addEvent(data: EventFormData) {
+    const created = await createEventRequest(toPayload(data));
+    setEvents((prev) => [...prev, created]);
   }
 
-  function updateEvent(id: string, data: EventFormData) {
-    setEvents(events.map((e) => (e.id === id ? toEvent(id, data) : e)));
+  async function updateEvent(id: string, data: EventFormData) {
+    const updated = await updateEventRequest(id, toPayload(data));
+    setEvents((prev) => prev.map((e) => (e._id === id ? updated : e)));
   }
 
-  function deleteEvent(id: string) {
-    setEvents(events.filter((e) => e.id !== id));
+  async function deleteEvent(id: string) {
+    await deleteEventRequest(id);
+    setEvents((prev) => prev.filter((e) => e._id !== id));
   }
 
   return (
     <EventsContext.Provider
-      value={{ events, addEvent, updateEvent, deleteEvent }}
+      value={{ events, loading, error, addEvent, updateEvent, deleteEvent }}
     >
       {children}
     </EventsContext.Provider>

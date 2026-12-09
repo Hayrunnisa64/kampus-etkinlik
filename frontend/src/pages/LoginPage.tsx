@@ -1,31 +1,48 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { isAxiosError } from "axios";
+import { useAuth } from "../context/AuthContext";
 
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  const [sent, setSent] = useState(false);
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const found: { email?: string; password?: string } = {};
     if (!email.includes("@")) found.email = "Geçerli bir e-posta girin.";
     if (password.length < 6) found.password = "Şifre en az 6 karakter olmalı.";
     setErrors(found);
-    setSent(Object.keys(found).length === 0);
+    setMessage("");
+    if (Object.keys(found).length > 0) return;
+
+    setSubmitting(true);
+    try {
+      await login(email, password);
+      navigate("/admin");
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.status === 401) {
+        setMessage("E-posta ya da şifre hatalı.");
+      } else if (isAxiosError(err) && !err.response) {
+        setMessage("Sunucuya ulaşılamadı.");
+      } else {
+        setMessage("Giriş yapılamadı.");
+      }
+      setSubmitting(false);
+    }
   }
 
   return (
     <>
       <h2 className="bolum-baslik">Giriş Yap</h2>
 
-      {sent && (
-        <p className="mesaj mesaj-basari">
-          Form geçerli. Gerçek giriş Sprint 10'da eklenecek.
-        </p>
-      )}
+      {message && <p className="mesaj-hata">{message}</p>}
 
       <form className="form" noValidate onSubmit={handleSubmit}>
         <label htmlFor="email">E-posta</label>
@@ -50,7 +67,9 @@ function LoginPage() {
         />
         <span className="hata-metni">{errors.password}</span>
 
-        <button type="submit">Giriş yap</button>
+        <button type="submit" disabled={submitting}>
+          {submitting ? "Giriş yapılıyor..." : "Giriş yap"}
+        </button>
       </form>
 
       <p className="butonlar">

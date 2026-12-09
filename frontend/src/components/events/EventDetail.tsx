@@ -1,12 +1,16 @@
 import { Link } from "react-router-dom";
 import type { CampusEvent } from "../../types/campus-event";
 import { formatDate } from "../../utils/format-date";
+import { useAuth } from "../../context/AuthContext";
 
 interface EventDetailProps {
   event: CampusEvent;
 }
 
 function EventDetail({ event }: EventDetailProps) {
+  const { user } = useAuth();
+  const isOwner = user !== null && user._id === event.owner;
+
   return (
     <article className={event.image ? "detay afisli" : "detay"}>
       {event.image && (
@@ -39,9 +43,11 @@ function EventDetail({ event }: EventDetailProps) {
           <Link className="buton" to="/events">
             ← Listeye dön
           </Link>
-          <Link className="buton" to={`/admin/${event.id}/edit`}>
-            Bu etkinliği güncelle
-          </Link>
+          {isOwner && (
+            <Link className="buton" to={`/admin/${event._id}/edit`}>
+              Bu etkinliği güncelle
+            </Link>
+          )}
         </p>
       </section>
     </article>

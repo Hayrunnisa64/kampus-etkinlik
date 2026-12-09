@@ -1,13 +1,23 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useEvents } from "../context/EventsContext";
+import { useAuth } from "../context/AuthContext";
+import { getErrorMessage } from "../api/client";
 import { formatDate } from "../utils/format-date";
 
 function AdminPage() {
-  const { events, deleteEvent } = useEvents();
+  const { events, loading, error, deleteEvent } = useEvents();
+  const { user } = useAuth();
+  const [message, setMessage] = useState("");
 
-  function handleDelete(id: string, title: string) {
-    if (window.confirm(`"${title}" silinsin mi?`))
-      deleteEvent(id);
+  async function handleDelete(id: string, title: string) {
+    if (!window.confirm(`"${title}" silinsin mi?`)) return;
+    setMessage("");
+    try {
+      await deleteEvent(id);
+    } catch (err) {
+      setMessage(getErrorMessage(err));
+    }
   }
 
   return (
@@ -19,7 +29,13 @@ function AdminPage() {
         </Link>
       </p>
 
-      {events.length === 0 ? (
+      {message && <p className="mesaj-hata">{message}</p>}
+
+      {loading ? (
+        <p>Yükleniyor...</p>
+      ) : error ? (
+        <p className="hata-kutusu">{error}</p>
+      ) : events.length === 0 ? (
         <p>Henüz etkinlik yok.</p>
       ) : (
         <table className="tablo">
@@ -33,21 +49,25 @@ function AdminPage() {
           </thead>
           <tbody>
             {events.map((event) => (
-              <tr key={event.id}>
+              <tr key={event._id}>
                 <td data-baslik="Etkinlik">{event.title}</td>
                 <td data-baslik="Tarih">{formatDate(event.date)}</td>
                 <td data-baslik="Kategori">{event.category}</td>
-                <td className="islemler">
-                  <Link className="buton" to={`/admin/${event.id}/edit`}>
-                    Düzenle
-                  </Link>
-                  <button
-                    type="button"
-                    className="buton buton-sil"
-                    onClick={() => handleDelete(event.id, event.title)}
-                  >
-                    Sil
-                  </button>
+                <td>
+                  {user && user._id === event.owner && (
+                    <div className="islemler">
+                      <Link className="buton" to={`/admin/${event._id}/edit`}>
+                        Düzenle
+                      </Link>
+                      <button
+                        type="button"
+                        className="buton buton-sil"
+                        onClick={() => handleDelete(event._id, event.title)}
+                      >
+                        Sil
+                      </button>
+                    </div>
+                  )}
                 </td>
               </tr>
             ))}

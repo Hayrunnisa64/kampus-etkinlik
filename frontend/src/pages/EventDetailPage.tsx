@@ -1,15 +1,36 @@
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import EventDetail from "../components/events/EventDetail";
-import NotFoundPage from "./NotFoundPage";
-import { useEvents } from "../context/EventsContext";
-import { findEventById } from "../utils/filter-events";
+import { getEventById } from "../api/event-service";
+import { getErrorMessage } from "../api/client";
+import type { CampusEvent } from "../types/campus-event";
 
 function EventDetailPage() {
   const { id } = useParams();
-  const { events } = useEvents();
-  const event = findEventById(events, id ?? "");
+  const [event, setEvent] = useState<CampusEvent | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!event) return <NotFoundPage />;
+  useEffect(() => {
+    let ignore = false;
+    getEventById(id ?? "")
+      .then((data) => {
+        if (!ignore) setEvent(data);
+      })
+      .catch((err) => {
+        if (!ignore) setError(getErrorMessage(err));
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [id]);
+
+  if (loading) return <p>Yükleniyor...</p>;
+  if (error) return <p className="hata-kutusu">{error}</p>;
+  if (!event) return null;
 
   return (
     <>

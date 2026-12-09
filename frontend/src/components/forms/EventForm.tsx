@@ -13,9 +13,15 @@ interface EventFormProps {
   initialData: EventFormData;
   submitText: string;
   onSubmit: (data: EventFormData) => void;
+  submitting?: boolean;
 }
 
-function EventForm({ initialData, submitText, onSubmit }: EventFormProps) {
+function EventForm({
+  initialData,
+  submitText,
+  onSubmit,
+  submitting = false,
+}: EventFormProps) {
   const [data, setData] = useState<EventFormData>(initialData);
   const [errors, setErrors] = useState<EventFormErrors>({});
 
@@ -127,7 +133,9 @@ function EventForm({ initialData, submitText, onSubmit }: EventFormProps) {
       />
       <span className="hata-metni">{errors.description}</span>
 
-      <button type="submit">{submitText}</button>
+      <button type="submit" disabled={submitting}>
+        {submitText}
+      </button>
     </form>
   );
 }

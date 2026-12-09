@@ -444,3 +444,30 @@ button:hover {
 main a:not(.buton):hover {
   color: var(--renk-vurgu);
 }
+
+
+/* ---------- Sprint 11: menüde kullanıcı adı ve Çıkış ---------- */
+nav.menu {
+  align-items: center;
+}
+
+nav .kullanici-adi {
+  padding: calc(var(--bosluk-m) / 2) calc(var(--bosluk-m) * 0.75);
+  color: var(--renk-zemin);
+  font-weight: bold;
+}
+
+nav button {
+  margin: 0;
+  padding: calc(var(--bosluk-m) / 2) calc(var(--bosluk-m) * 0.75);
+  color: var(--renk-zemin);
+  font: inherit;
+  background: transparent;
+  border: none;
+  border-radius: var(--kose);
+  cursor: pointer;
+}
+
+nav button:hover {
+  background: var(--renk-koyu);
+}
